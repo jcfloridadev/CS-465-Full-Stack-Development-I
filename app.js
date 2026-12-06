@@ -13,6 +13,10 @@ const database = require('./app_api/models/db');
 const app = express();
 const PORT = 3000;
 
+// Parse incoming JSON and URL-encoded form data.
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
 // Import MVC routes.
 const indexRouter = require('./app_server/routes/index');
 const travelRouter = require('./app_server/routes/travel');
@@ -41,6 +45,20 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Register the MVC routes.
 app.use('/', indexRouter);
 app.use('/travel', travelRouter);
+
+// Allow the Angular administration SPA to access the REST API.
+app.use('/api', (req, res, next) => {
+  res.header('Access-Control-Allow-Origin', 'http://localhost:4200');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization');
+
+  // Respond to browser preflight requests.
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
 
 // Register the RESTful API routes.
 app.use('/api', apiRouter);
