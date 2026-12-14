@@ -88,6 +88,23 @@ Public website: http://localhost:3000
 
 Administration website: http://localhost:4200
 
+
+### Database Initialization
+
+For a fresh local MongoDB database, run the following
+command from the root project directory after installing
+the back-end dependencies:
+
+    node app_api/models/seed.js
+
+This populates the database with the three original
+Travlr travel packages.
+
+Warning: The seed script replaces existing trip records.
+Only run it when initializing or intentionally resetting
+the database.
+
+
 ### Administrator Registration
 
 Use Postman to send a POST request to:
