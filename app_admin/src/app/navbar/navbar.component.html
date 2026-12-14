@@ -1,0 +1,33 @@
+<!-- Administration navigation bar. -->
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container-fluid">
+
+        <a class="navbar-brand" routerLink="/">
+            Travlr Getaways Admin
+        </a>
+
+        <div class="d-flex align-items-center">
+
+            <!-- Display Login when the user is logged out. -->
+            <a *ngIf="!isLoggedIn()"
+               class="btn btn-outline-light"
+               routerLink="/login">
+                Login
+            </a>
+
+            <!-- Display the administrator's name when logged in. -->
+            <span *ngIf="isLoggedIn()"
+                  class="text-light me-3">
+                Welcome, {{ getUsername() }}
+            </span>
+
+            <!-- Display Logout when the user is logged in. -->
+            <button *ngIf="isLoggedIn()"
+                    class="btn btn-outline-light"
+                    (click)="logout()">
+                Logout
+            </button>
+
+        </div>
+    </div>
+</nav>

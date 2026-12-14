@@ -1,27 +1,81 @@
 /*
  * Developer: Justin Carlo Florida
  * Course: CS-465 Full Stack Development I
- * Module Six: Angular Single-Page Application
- * Description: Defines the RESTful API routes for
- * retrieving, creating, and updating travel packages.
+ * Module Seven: Security and Authentication
+ * Description: Defines RESTful API routes for travel
+ * packages and secures administrative operations.
  */
 
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const router = express.Router();
 
 const tripsController = require('../controllers/trips');
+const authController = require('../controllers/authentication');
 
-// GET all trips or POST a new trip.
+// Verify JWT authentication before allowing protected requests.
+const authenticateJWT = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+
+    // Reject requests without an authorization header.
+    if (!authHeader) {
+        return res.status(401).json({
+            message: 'Auth Header is Required but NOT PRESENT!'
+        });
+    }
+
+    // Validate the Bearer Token format.
+    const parts = authHeader.split(' ');
+
+    if (parts.length !== 2 ||
+        parts[0].toLowerCase() !== 'bearer' ||
+        !parts[1]) {
+        return res.status(401).json({
+            message: 'Invalid authorization header format'
+        });
+    }
+
+    const token = parts[1];
+
+    // Verify the token using our environment signing secret.
+    jwt.verify(token, process.env.JWT_SECRET, {
+        algorithms: ['HS256']
+    }, (err, user) => {
+        if (err) {
+            return res.status(401).json({
+                message: 'Invalid or expired authentication token'
+            });
+        }
+
+        // Store authenticated user information.
+        req.user = user;
+
+        // Continue only after successful authentication.
+        next();
+    });
+};
+
+// Register a new user account.
+router
+    .route('/register')
+    .post(authController.register);
+
+// Authenticate an existing user.
+router
+    .route('/login')
+    .post(authController.login);
+
+// Public trip listing and protected trip creation.
 router
     .route('/trips')
     .get(tripsController.tripsList)
-    .post(tripsController.tripsAddTrip);
+    .post(authenticateJWT, tripsController.tripsAddTrip);
 
-// GET, PUT, or DELETE a specific trip using its trip code.
+// Public trip details and protected update/delete operations.
 router
     .route('/trips/:tripCode')
     .get(tripsController.tripsFindByCode)
-    .put(tripsController.tripsUpdateTrip)
-    .delete(tripsController.tripsDeleteTrip);
+    .put(authenticateJWT, tripsController.tripsUpdateTrip)
+    .delete(authenticateJWT, tripsController.tripsDeleteTrip);
 
 module.exports = router;

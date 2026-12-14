@@ -24,17 +24,22 @@
         <p class="card-text" [innerHTML]="trip.description">
         </p>
 
-        <!-- Navigate to the selected trip's editing page. -->
-        <button (click)="editTrip()"
-                class="btn btn-info">
-            Edit
-        </button>
+        <!-- Display administrative controls only when logged in. -->
+        <div *ngIf="isLoggedIn()">
 
-        <!-- Delete the selected travel package. -->
-        <button (click)="deleteTrip()"
-                class="btn btn-danger ms-2">
-            Delete
-        </button>
+            <!-- Navigate to the selected trip's editing page. -->
+            <button (click)="editTrip()"
+                    class="btn btn-info">
+                Edit
+            </button>
+
+            <!-- Delete the selected travel package. -->
+            <button (click)="deleteTrip()"
+                    class="btn btn-danger ms-2">
+                Delete
+            </button>
+
+        </div>
 
     </div>
 

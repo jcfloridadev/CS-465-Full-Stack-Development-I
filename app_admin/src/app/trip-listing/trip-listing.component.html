@@ -1,5 +1,5 @@
-<!-- Button for adding a new travel package. -->
-<div class="mb-3">
+<!-- Display Add Trip only for authenticated users. -->
+<div class="mb-3" *ngIf="isLoggedIn()">
     <button (click)="addTrip()" class="btn btn-info">
         Add Trip
     </button>

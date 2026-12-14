@@ -51,6 +51,82 @@ MongoDB and Angular will be incorporated during later stages of the course.
 
 Additional development and enhancements will be documented as the course progresses.
 
+
+## Module Seven - Security and Authentication
+
+The Travlr application now includes administrator login
+authentication using Passport, JSON Web Tokens (JWT),
+and salted password hashing.
+
+Administrative Add, Edit, and Delete operations require
+a valid authentication token. Public trip retrieval
+remains available without authentication.
+
+### Environment Configuration
+
+From the root project directory, create a local .env file:
+
+    cp .env.example .env
+
+Generate a random JWT secret:
+
+    node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+
+Replace the JWT_SECRET placeholder in .env with the
+generated value. Never commit the actual .env file.
+
+### Running the Application
+
+1. Ensure MongoDB is running on port 27017.
+2. Install back-end dependencies using npm ci.
+3. Start the Express server using npm start.
+4. Open a separate terminal and navigate to app_admin.
+5. Install Angular dependencies using npm ci.
+6. Start Angular using npx ng serve.
+
+Public website: http://localhost:3000
+
+Administration website: http://localhost:4200
+
+### Administrator Registration
+
+Use Postman to send a POST request to:
+
+    http://localhost:3000/api/register
+
+Provide name, email, and password using the
+x-www-form-urlencoded request body.
+
+Use the registered credentials to log in to the
+Angular administration website.
+
+### Testing Results
+
+- Angular production build: Passed
+- Angular automated unit tests: 17 of 17 passed
+- Back-end security testing: 18 of 18 checklist items passed
+- Authenticated CRUD operations: Passed
+- Login and logout functionality: Passed
+- Unauthorized API requests: Successfully rejected
+- Invalid and expired JWTs: Successfully rejected
+- Public website functionality: Passed
+
+### Known Security Limitations
+
+This application is intended for local educational use.
+
+The dependency audit reported 68 Angular vulnerabilities,
+including 8 in non-development dependencies, and
+3 moderate back-end vulnerabilities.
+
+Breaking dependency upgrades were deferred to preserve
+compatibility with the course environment.
+
+Public registration and browser-based JWT storage
+would require additional security improvements before
+production deployment.
+
+
 ### Author
 
 Justin Carlo Florida  

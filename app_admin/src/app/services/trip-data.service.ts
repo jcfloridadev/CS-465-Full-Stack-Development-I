@@ -1,7 +1,7 @@
 /*
  * Developer: Justin Carlo Florida
  * Course: CS-465 Full Stack Development I
- * Module Six: Angular Single-Page Application
+ * Module Seven: Security and Authentication
  * Description: Handles HTTP requests between Angular
  * and the Express REST API.
  */
@@ -10,6 +10,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Trip } from '../models/trip';
+import { User } from '../models/user';
+import { AuthResponse } from '../models/auth-response';
 
 @Injectable({
   providedIn: 'root'
@@ -19,8 +21,9 @@ export class TripDataService {
   // Inject the Angular HTTP client.
   constructor(private http: HttpClient) { }
 
-  // Define the Express REST API endpoint.
-  private url = 'http://localhost:3000/api/trips';
+  // Define the Express REST API endpoints.
+  private apiBaseUrl = 'http://localhost:3000/api';
+  private url = `${this.apiBaseUrl}/trips`;
 
   // Retrieve all travel packages from the API.
   public getTrips(): Observable<Trip[]> {
@@ -49,8 +52,30 @@ export class TripDataService {
   // Delete an existing travel package from the database.
   public deleteTrip(tripCode: string): Observable<{ message: string }> {
     return this.http.delete<{ message: string }>(
-        `${this.url}/${tripCode}`
+      `${this.url}/${tripCode}`
     );
   }
 
+  // Register a new user through the authentication API.
+  public register(user: User, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(
+      `${this.apiBaseUrl}/register`,
+      {
+        name: user.name,
+        email: user.email,
+        password: password
+      }
+    );
+  }
+
+  // Authenticate an existing user through the login API.
+  public login(user: User, password: string): Observable<AuthResponse> {
+    return this.http.post<AuthResponse>(
+      `${this.apiBaseUrl}/login`,
+      {
+        email: user.email,
+        password: password
+      }
+    );
+  }
 }
